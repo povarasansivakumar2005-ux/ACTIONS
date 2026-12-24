@@ -68,13 +68,3 @@ jobs:
           kubectl get pods -n "$K8S_NAMESPACE" -l app=menswear-storefront -o wide
           kubectl get nodes -o wide
 
-
-      - name: Diagnose failed deployment
-        if: failure()
-        continue-on-error: true
-        run: |
-          kubectl get deployment "$DEPLOYMENT" -n "$K8S_NAMESPACE" -o wide || true
-          kubectl get pods -n "$K8S_NAMESPACE" -l app=menswear-storefront -o wide || true
-          kubectl describe pods -n "$K8S_NAMESPACE" -l app=menswear-storefront || true
-          kubectl logs -n "$K8S_NAMESPACE" -l app=menswear-storefront --all-containers=true --tail=100 --prefix=true || true
-          kubectl get events -n "$K8S_NAMESPACE" --sort-by=.metadata.creationTimestamp || true
