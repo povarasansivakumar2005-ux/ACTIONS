@@ -16,7 +16,7 @@ env:
   AWS_REGION: ap-south-1
   ECR_REGISTRY: 368036274698.dkr.ecr.ap-south-1.amazonaws.com
   ECR_REPOSITORY: spking
-  EKS_CLUSTER: ${{ vars.EKS_CLUSTER }}
+  EKS_CLUSTER: EKS-Cluster
   K8S_NAMESPACE: ${{ vars.K8S_NAMESPACE || 'default' }}
   DEPLOYMENT: menswear-storefront
 
@@ -42,7 +42,7 @@ jobs:
         id: build
         env:
           REGISTRY: ${{ env.ECR_REGISTRY }}
-          TAG: ${{ github.sha }}
+          TAG: latest
         run: |
           IMAGE="$REGISTRY/$ECR_REPOSITORY:$TAG"
           docker build -t "$IMAGE" .
@@ -58,4 +58,5 @@ jobs:
         run: |
           sed -i "s|IMAGE_PLACEHOLDER|$IMAGE|" k8s/deployment.yaml
           kubectl apply -n "$K8S_NAMESPACE" -f k8s/
+          kubectl rollout restart -n "$K8S_NAMESPACE" "deployment/$DEPLOYMENT"
           kubectl rollout status -n "$K8S_NAMESPACE" "deployment/$DEPLOYMENT" --timeout=180s
