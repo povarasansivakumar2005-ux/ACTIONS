@@ -62,7 +62,9 @@ jobs:
           IMAGE: ${{ steps.build.outputs.image }}
         run: |
           sed -i "s|IMAGE_PLACEHOLDER|$IMAGE|" k8s/deployment.yaml
-          kubectl create ns argocd
+          kubectl create namespace argocd --dry-run=client -o yaml | kubectl apply -f -
+          kubectl apply -n argocd -f https://raw.githubusercontent.com/argoproj/argo-cd/stable/manifests/install.yaml
+          kubectl wait --for=condition=Established --timeout=120s crd/applications.argoproj.io
           
           kubectl apply -n "$K8S_NAMESPACE" -f k8s/
           kubectl get pods -n "$K8S_NAMESPACE" -l app=menswear-storefront -o wide
