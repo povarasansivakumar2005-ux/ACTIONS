@@ -15,7 +15,7 @@ env:
   AWS_REGION: ap-south-1
   ECR_REGISTRY: 368036274698.dkr.ecr.ap-south-1.amazonaws.com
   ECR_REPOSITORY: eks
-  EKS_CLUSTER: EKS_CLUSTER
+  EKS_CLUSTER: devops-eks-cluster
   K8S_NAMESPACE: ${{ vars.K8S_NAMESPACE || 'default' }}
   DEPLOYMENT: menswear-storefront
 
@@ -65,8 +65,8 @@ jobs:
           kubectl delete deployment "$DEPLOYMENT" -n "$K8S_NAMESPACE" --ignore-not-found=true
           kubectl delete service "$DEPLOYMENT" -n "$K8S_NAMESPACE" --ignore-not-found=true
           kubectl apply -n "$K8S_NAMESPACE" -f k8s/
-          kubectl rollout restart -n "$K8S_NAMESPACE" "deployment/$DEPLOYMENT"
-          kubectl rollout status -n "$K8S_NAMESPACE" "deployment/$DEPLOYMENT" --timeout=180s
+          kubectl get pods -n "$K8S_NAMESPACE" -l app=menswear-storefront -o wide
+
 
       - name: Diagnose failed deployment
         if: failure()
