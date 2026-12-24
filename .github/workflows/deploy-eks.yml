@@ -66,7 +66,8 @@ jobs:
           kubectl apply --server-side --force-conflicts -n argocd -f https://raw.githubusercontent.com/argoproj/argo-cd/stable/manifests/install.yaml
           kubectl wait --for=condition=Established --timeout=120s crd/applications.argoproj.io
           
-          kubectl apply -n "$K8S_NAMESPACE" -f k8s/
+          kubectl apply -n "$K8S_NAMESPACE" -f k8s/deployment.yaml -f k8s/service.yaml
+          kubectl apply -n argocd -f k8s/argocd.yaml
           kubectl get pods -n "$K8S_NAMESPACE" -l app=menswear-storefront -o wide
           kubectl get nodes -o wide
 
