@@ -15,7 +15,7 @@ env:
   AWS_REGION: ap-south-1
   ECR_REGISTRY: 368036274698.dkr.ecr.ap-south-1.amazonaws.com
   ECR_REPOSITORY: eks
-  EKS_CLUSTER: EKS_CLUSTER
+  EKS_CLUSTER: devops-eks-cluster
   K8S_NAMESPACE: ${{ vars.K8S_NAMESPACE || 'default' }}
   DEPLOYMENT: menswear-storefront
 
