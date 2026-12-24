@@ -70,4 +70,7 @@ jobs:
           kubectl apply -n argocd -f k8s/argocd.yaml
           kubectl get pods -n "$K8S_NAMESPACE" -l app=menswear-storefront -o wide
           kubectl get nodes -o wide
+      - name: service
+        run:
+          kubectl port-forward -n default svc/menswear-storefront 8080:80
 
