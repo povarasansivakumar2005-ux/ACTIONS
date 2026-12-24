@@ -47,6 +47,13 @@ jobs:
           docker push "$IMAGE"
           echo "image=$IMAGE" >> "$GITHUB_OUTPUT"
 
+      - name: Install kubectl
+        uses: azure/setup-kubectl@v3
+        with:
+          version: 'latest'
+      - name: kubectl verify
+        run: kubectl version --client
+
       - name: Connect to EKS
         run: aws eks update-kubeconfig --name "$EKS_CLUSTER" --region "$AWS_REGION"
 
@@ -55,6 +62,8 @@ jobs:
           IMAGE: ${{ steps.build.outputs.image }}
         run: |
           sed -i "s|IMAGE_PLACEHOLDER|$IMAGE|" k8s/deployment.yaml
+          kubectl delete deployment "$DEPLOYMENT" -n "$K8S_NAMESPACE" --ignore-not-found=true
+          kubectl delete service "$DEPLOYMENT" -n "$K8S_NAMESPACE" --ignore-not-found=true
           kubectl apply -n "$K8S_NAMESPACE" -f k8s/
           kubectl rollout restart -n "$K8S_NAMESPACE" "deployment/$DEPLOYMENT"
           kubectl rollout status -n "$K8S_NAMESPACE" "deployment/$DEPLOYMENT" --timeout=180s
